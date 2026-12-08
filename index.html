@@ -53,7 +53,7 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
 <main id="app"></main><div id="pa"></div><div id="msg"></div>
 <script>
 /* GANTI dengan URL Web App Apps Script Anda (berakhiran /exec) */
-const API = 'https://script.google.com/macros/s/AKfycbzN-nBN19sYf9EDty-XJnFRDQcxH1FZyPP91V7ary5etqf_nKN1GtheqX28HAwWBf7aVw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbyPOO8QhRmUWnAGO2PRo05YzGSYfLBLoWqemgUiiegZzSgfHG_dx3Pfef6JUexZzDROpQ/exec';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -62,7 +62,12 @@ const post = b => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain
 let TPL = null, S = null, T = null, EID = null;
 
 function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3500)}
-async function tpls(){ if(!TPL) TPL = await get({action:'templates'}); if(TPL.error) throw new Error(TPL.error); return TPL; }
+async function tpls(){
+  if(!TPL){ const r = await get({action:'templates'});
+    if(r && r.error) throw new Error(r.error);
+    if(!Array.isArray(r) || !r.length) throw new Error('Server mengirim daftar unit kosong / format tak dikenal: ' + JSON.stringify(r).slice(0,200) + ' — kemungkinan deployment Apps Script masih kode lama. Buat Version: New version lalu Deploy.');
+    TPL = r; }
+  return TPL; }
 const setPath = (o,p,v) => { const k=p.split('.'); while(k.length>1) o=o[k.shift()]; o[k[0]]=v; };
 const fmt = d => d ? d.split('-').reverse().join('/') : '';
 
@@ -73,7 +78,7 @@ async function route(){
   try{
     if(pg==='form') await form(a,b); else if(pg==='view') await view(a);
     else if(pg==='riwayat') await riwayat(); else await home();
-  }catch(e){ app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p><p class="mut">Periksa URL API dan pastikan Web App di-deploy dengan akses “Anyone”.</p></div>`; }
+  }catch(e){ app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p><p class="mut">Jika tertulis “Failed to fetch”: URL API salah atau akses Web App belum “Anyone”.</p></div>`; }
 }
 addEventListener('hashchange', route); route();
 
