@@ -111,7 +111,11 @@ async function menu(){ if(!MENU){ const r=await get({action:'menu'}); if(!Array.
 const href=m=>`#/form/${m.k}/-/${encodeURIComponent(m.l)}`;
 const grp=M=>{const o={};M.forEach(m=>(o[m.g]=o[m.g]||[]).push(m));return o};
 async function side(){
-  let M; try{ M=await menu(); }catch(e){ return; }
+  let M;
+  try{ M=await menu(); }catch(e){
+    $('#side').innerHTML=`<div class="br"><b>BUILDING MANAGEMENT KPDJP</b><small>Checklist Operasional Gedung<br>Kantor Pusat DJP</small></div><a href="#/" class="on">Beranda</a><div class="ft">Menu gagal dimuat.<br>Periksa versi deployment API.</div>`;
+    return;
+  }
   const h=location.hash, lb=decodeURIComponent(h.split('/')[4]||''), G=grp(M);
   const on=m=>h.startsWith('#/form/'+m.k+'/')&&lb===m.l;
   $('#side').innerHTML=`<div class="br"><b>BUILDING MANAGEMENT KPDJP</b><small>Checklist Operasional Gedung<br>Kantor Pusat DJP</small></div>
@@ -142,9 +146,9 @@ async function form(key, id, label){
     items:T.items.map(()=>({h:'',a:''})), f:{}, alat:{}, pet:['','','','',''], ket:'', cat:''};
   $('#ttl').textContent = (S.header&&S.header.unit)||T.nama;
   const H = S.header, opt = (arr,sel,ph) => `<option value="">${ph}</option>` + arr.map((o,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(o)}</option>`).join('');
-  let grp = null, fh = '';
+  let fieldGrp = null, fh = '';
   T.fields.forEach((f,i) => {
-    if(f.g !== grp){ grp = f.g; fh += `<h3>${esc(grp||'Data pengukuran')}</h3>`; }
+    if(f.g !== fieldGrp){ fieldGrp = f.g; fh += `<h3>${esc(fieldGrp||'Data pengukuran')}</h3>`; }
     fh += f.ty==='sel'
       ? `<label>${esc(f.l)}</label><select data-k="f.${i}">${f.o.map(o=>`<option ${S.f[i]===o?'selected':''}>${o}</option>`).join('')}</select>`
       : `<label>${esc(f.l)} ${f.u?'('+esc(f.u)+')':''}</label><input inputmode="decimal" data-k="f.${i}" value="${esc(S.f[i])}">`;
@@ -184,8 +188,8 @@ function ck(arr, sel){ return arr.map((o,i)=>`<span class="ck ${String(sel)===St
 function stamp(s, role){ return s ? `<div class="sg"><span class="sgs">✔ TTD DIGITAL<br>${esc(s.nama)}<br>${esc(s.waktu)}</span></div>` : '<div class="sg"></div>'; }
 function paper(d, spv, chief){
   const t = d.tpl, h = d.header;
-  let grp = null, meas = '';
-  t.fields.forEach((f,i) => { if(f.g!==grp){ grp=f.g; meas += `<tr><th colspan="2">${esc(grp||'Data pengukuran')}</th></tr>`; }
+  let fieldGrp = null, meas = '';
+  t.fields.forEach((f,i) => { if(f.g!==fieldGrp){ fieldGrp=f.g; meas += `<tr><th colspan="2">${esc(fieldGrp||'Data pengukuran')}</th></tr>`; }
     meas += `<tr><td style="width:45%">${esc(f.l)}</td><td>${esc(d.f[i]||'')} ${f.ty==='sel'?'':esc(f.u||'')}</td></tr>`; });
   return `<div class="paper"><h2>${esc(t.judul)}</h2><h2>${esc(t.sub)}</h2><div class="c">${esc(t.instansi)}</div>
   <table class="nb"><tr><td width="110">Hari/Tanggal</td><td>: ${fmt(h.tanggal)}</td><td width="200">No: ${esc(h.nodok)}</td></tr>
