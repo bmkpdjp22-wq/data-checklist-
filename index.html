@@ -4,12 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1b4a">
-<title>Checklist Operasional Gedung</title>
+<title>Checklist Operasional Gedung - BM KPDJP</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0b1b4a;--ink2:#1b2d6b;--amb:#f6c90e;--bg:#f1f3fa;--card:#fff;--ln:#d5dde0;--mut:#6b7a80;--ok:#1b7a3d;--warn:#a15c00;--bad:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:#1a2427;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.unit{display:block;text-decoration:none;color:inherit;border-left:5px solid var(--amb);margin:0}
+.unit b{display:block}.unit small,.mut{color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:#fff;min-height:44px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.numwrap{display:flex;align-items:center;gap:6px}
+.numwrap input{flex:1}
+.numunit{background:#eef2f7;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-weight:600;color:var(--ink);white-space:nowrap;min-height:44px;display:flex;align-items:center}
+h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
+.it{border-left:5px solid var(--ln)}.it.s0{border-left-color:var(--ok)}.it.s1{border-left-color:var(--warn)}.it.s2{border-left-color:var(--bad)}
+.it .n{font-weight:600}.it .std{font-size:13px;color:var(--mut)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font:600 15px 'IBM Plex Sans',sans-serif;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
+.btn.a{background:var(--amb);color:#2b1d00}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--ink)}.btn:disabled{opacity:.45}
+.bar{position:sticky;bottom:0;background:#ffffffee;border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;margin:14px -14px -14px;z-index:10}
+.bar .btn{flex:1;text-align:center}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#fdf0d5;color:var(--warn)}.badge.F{background:#dff3e5;color:var(--ok)}
+.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:22px;min-height:22px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:12px;border-radius:10px;display:none;z-index:20}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}.modal .card{width:100%;max-width:340px}
+/* kertas cetak */
+.paper{background:#fff;color:#000;max-width:794px;margin:0 auto 14px;padding:18px;font:12px/1.35 Arial,sans-serif;border:1px solid var(--ln);overflow-x:auto}
+.paper h2{text-align:center;margin:0;font-size:15px}.paper .c{text-align:center}
+.paper table{width:100%;border-collapse:collapse;margin-top:8px}.paper td,.paper th{border:1px solid #000;padding:3px 5px;vertical-align:top}
+.paper th{background:#e9eef0}.paper .nb td{border:0;padding:1px 4px}
+.ck{white-space:nowrap;margin-right:8px;display:inline-block}.ck.on{font-weight:700}
+.sg{height:62px;text-align:center;font-size:11px;color:#1b7a3d}
+.sgs{border:2px solid #1b7a3d;display:inline-block;padding:3px 8px;border-radius:6px;transform:rotate(-3deg)}
+/* sidebar & tema BM KPDJP */
 .shell{display:flex;min-height:100vh}
 .side{width:290px;background:#0b1b4a;color:#fff;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;overflow-y:auto;z-index:40;border-right:3px solid var(--amb);transition:transform .2s;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .side .br{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;border-bottom:1px solid #ffffff22;margin-bottom:8px}
@@ -21,61 +52,24 @@ body{margin:0;font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif;background:var
 .side .ft{margin-top:auto;padding:14px 18px;font-size:12px;color:#c9d2ee;border-top:1px solid #ffffff22}
 .mainw{margin-left:290px;flex:1;min-width:0}
 .top{display:none}
-main{max-width:1000px;margin:0 auto;padding:14px}
 .hero{background:#0b1b4a;color:#fff;border-radius:16px;padding:20px;border-bottom:4px solid var(--amb);margin-bottom:12px}
 .hero h1{color:var(--amb);margin:0 0 4px;font-size:24px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .st{background:#fff7d1;border:1px solid #f0dd8a;border-radius:12px;padding:12px}.st small{font-weight:700;color:var(--ink)}.st b{display:block;font-size:28px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.unit{display:block;text-decoration:none;color:inherit;border-left:5px solid var(--amb);margin:0}
-.unit b{display:block}.unit small,.mut{color:var(--mut)}
-input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:#fff;min-height:44px}
-label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
-.it{border-left:5px solid var(--ln)}.it.s0{border-left-color:var(--ok)}.it.s1{border-left-color:var(--warn)}.it.s2{border-left-color:var(--bad)}
-.it .n{font-weight:600}.it .std{font-size:13px;color:var(--mut)}
-.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font:600 15px 'IBM Plex Sans',sans-serif;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
-.btn.a{background:var(--amb);color:#2b1d00}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--ink)}.btn:disabled{opacity:.45}
-.bar{position:sticky;bottom:0;background:#ffffffee;border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;margin:14px -14px -14px}
-.bar .btn{flex:1;text-align:center}
-.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#fdf0d5;color:var(--warn)}.badge.F{background:#dff3e5;color:var(--ok)}
-.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:22px;min-height:22px}
-#msg{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:12px;border-radius:10px;display:none;z-index:20}
-.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}.modal .card{width:100%;max-width:340px}
-.paper{background:#fff;color:#000;max-width:794px;margin:0 auto 14px;padding:18px;font:12px/1.35 Arial,sans-serif;border:1px solid var(--ln);overflow-x:auto}
-.paper h2{text-align:center;margin:0;font-size:15px}.paper .c{text-align:center}
-.paper table{width:100%;border-collapse:collapse;margin-top:8px}.paper td,.paper th{border:1px solid #000;padding:3px 5px;vertical-align:top}
-.paper th{background:#e9eef0}.paper .nb td{border:0;padding:1px 4px}
-.ck{white-space:nowrap;margin-right:8px;display:inline-block}.ck.on{font-weight:700}
-.sg{height:62px;text-align:center;font-size:11px;color:#1b7a3d}
-.sgs{border:2px solid #1b7a3d;display:inline-block;padding:3px 8px;border-radius:6px;transform:rotate(-3deg)}
-@media(max-width:860px){
- .side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vw #0007}.mainw{margin-left:0}
+@media(max-width:860px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vw #0007}.mainw{margin-left:0}
  .top{display:flex;position:sticky;top:0;z-index:30;background:#0b1b4a;color:#fff;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--amb);font-weight:600}
- .top button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;font-size:20px;width:44px;height:40px}
-}
+ .top button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;font-size:20px;width:44px;height:40px}}
 @media print{
  @page{size:A4;margin:10mm}
- body{background:#fff}.side,.top,.noprint,.bar,#msg{display:none!important}
- .mainw{margin:0}main{padding:0;max-width:none}.paper{border:0;padding:0;margin:0;max-width:none;overflow:visible}
+ body{background:#fff}.side,.top,.noprint,.bar,#msg{display:none!important}.mainw{margin:0}
+ main{padding:0;max-width:none}.paper{border:0;padding:0;margin:0;max-width:none;overflow:visible}
  body.rk #app{display:none}body:not(.rk) #pa{display:none}
 }
 </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="side" id="side"></aside>
-  <div class="mainw">
-    <div class="top"><button onclick="$('#side').classList.toggle('open')">☰</button><span id="ttl">Checklist</span></div>
-    <main id="app"></main>
-  </div>
-</div>
-<div id="pa"></div>
-<div id="msg"></div>
+<div class="shell"><aside class="side" id="side"></aside><div class="mainw"><div class="top"><button onclick="$('#side').classList.toggle('open')">☰</button><span id="ttl">Checklist</span></div><main id="app"></main></div></div><div id="pa"></div><div id="msg"></div>
 <script>
-/* PASTIKAN URL ini sesuai dengan URL Web App Apps Script (berakhiran /exec) yang sudah di-deploy sebagai New version */
 const API = 'https://script.google.com/macros/s/AKfycbyPOO8QhRmUWnAGO2PRo05YzGSYfLBLoWqemgUiiegZzSgfHG_dx3Pfef6JUexZzDROpQ/exec';
 
 const $ = s => document.querySelector(s), app = $('#app');
@@ -84,159 +78,97 @@ const get = p => fetch(API + '?' + new URLSearchParams(p)).then(r => r.json());
 const post = b => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)}).then(r => r.json());
 let TPL = null, S = null, T = null, EID = null, MENU = null;
 
-function toast(t){
-  const m=$('#msg');
-  m.textContent=t;
-  m.style.display='block';
-  clearTimeout(toast.t);
-  toast.t=setTimeout(()=>m.style.display='none',3500);
-}
-
+function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3500)}
 async function tpls(){
-  if(!TPL){
-    const r = await get({action:'templates'});
+  if(!TPL){ const r = await get({action:'templates'});
     if(r && r.error) throw new Error(r.error);
-    if(!Array.isArray(r) || !r.length) {
-      throw new Error('Server mengirim daftar unit kosong / format tak dikenal: ' + JSON.stringify(r).slice(0,200));
-    }
-    TPL = r;
-  }
-  return TPL;
-}
-
+    if(!Array.isArray(r) || !r.length) throw new Error('Daftar unit kosong dari server.');
+    TPL = r; }
+  return TPL; }
 const setPath = (o,p,v) => { const k=p.split('.'); while(k.length>1) o=o[k.shift()]; o[k[0]]=v; };
 const fmt = d => d ? d.split('-').reverse().join('/') : '';
 
-function buildAutoMenu(L){
-  const rows = [];
-  const add = (g, l, re) => L.filter(t => re.test(t.nama)).slice(0, 1).forEach(t => rows.push({g, l, k: t.key}));
-  [
-    ['LISTRIK', 'PM Elektrik', /pm elektrik/i],
-    ['LISTRIK', 'MV A1 & A2', /^mv/i],
-    ['LISTRIK', 'LVMDB Cakti & Buddhi', /cakti/i],
-    ['LISTRIK', 'LVMDB Bhakti', /bhakti/i],
-    ['LISTRIK', 'LVMDB SB', /lvmdb sb/i],
-    ['LISTRIK', 'LVMDB 28', /lvmdb 28/i],
-    ['LISTRIK', 'PH MM', /^ph mm/i],
-    ['LISTRIK', 'Cap Bank MM', /cap bank/i],
-    ['LISTRIK', 'KWH & PAM CBB MM', /kwh/i],
-    ['GENSET', 'Genset', /^genset$/i],
-    ['GENSET', 'Warming Up Genset', /warming up genset/i],
-    ['FIRE FIGHTING', 'Fire Fighting MM', /fire fighting mm/i],
-    ['FIRE FIGHTING', 'Fire Fighting CBB', /fire fighting cbb/i],
-    ['FIRE FIGHTING', 'Warming Up Diesel Pump', /diesel/i],
-    ['PLUMBING', 'Sump Pit', /sump/i],
-    ['PLUMBING', 'STP B', /^stp/i]
-  ].forEach(a => add(a[0], a[1], a[2]));
-  for(let i=1; i<=4; i++) add('HVAC', 'Chiller ' + i, /^chiller/i);
-  for(let i=1; i<=2; i++) add('HVAC', 'Chiller Podium ' + i, /^chiller/i);
-  add('HVAC', 'Pump Chiller', /^pump ch/i);
-  const used = {};
-  rows.forEach(m => used[m.k] = 1);
-  L.forEach(t => { if(!used[t.key]) rows.push({g: 'LAINNYA', l: t.nama, k: t.key}); });
-  return rows;
+async function route(){
+  document.body.classList.remove('rk');
+  const [,pg,a,b,c] = location.hash.split('/'); side();
+  app.innerHTML = '<p class="mut">Memuat…</p>';
+  try{
+    if(pg==='form') await form(a,b,c?decodeURIComponent(c):''); else if(pg==='view') await view(a);
+    else if(pg==='riwayat') await riwayat(); else await home();
+  }catch(e){ app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p></div>`; }
 }
+addEventListener('hashchange', route); route();
 
+/* ---------- MENU & BERANDA ---------- */
 async function menu(){
   if(!MENU){
     const r = await get({action:'menu'});
-    if(Array.isArray(r) && r.length){
-      MENU = r;
-    } else {
+    if(Array.isArray(r)){ MENU = r; }
+    else {
       const L = await tpls();
-      MENU = buildAutoMenu(L);
+      MENU = L.map(t => ({g:'UNIT CHECKLIST', l:t.nama, k:t.key}));
     }
   }
   return MENU;
 }
-
-const href = m => `#/form/${m.k}/-/${encodeURIComponent(m.l)}`;
-const grp = M => { const o={}; M.forEach(m=>(o[m.g]=o[m.g]||[]).push(m)); return o; };
-
+const href=m=>`#/form/${m.k}/-/${encodeURIComponent(m.l)}`;
+const grp=M=>{const o={};M.forEach(m=>(o[m.g]=o[m.g]||[]).push(m));return o};
 async function side(){
-  let M;
-  try{ M = await menu(); }catch(e){ return; }
-  const h = location.hash, lb = decodeURIComponent(h.split('/')[4]||''), G = grp(M);
-  const on = m => h.startsWith('#/form/'+m.k+'/') && lb === m.l;
-  $('#side').innerHTML = `<div class="br"><b>BUILDING MANAGEMENT KPDJP</b><small>Checklist Operasional Gedung<br>Kantor Pusat DJP</small></div>
+  let M; try{ M=await menu(); }catch(e){ return; }
+  const h=location.hash, lb=decodeURIComponent(h.split('/')[4]||''), G=grp(M);
+  const on=m=>h.startsWith('#/form/'+m.k+'/')&&lb===m.l;
+  $('#side').innerHTML=`<div class="br"><b>BUILDING MANAGEMENT KPDJP</b><small>Checklist Operasional Gedung<br>Kantor Pusat DJP</small></div>
   <a href="#/" class="${h==='#/'||h===''?'on':''}">Beranda</a>
-  ${Object.keys(G).map(g => {
-    const o = G[g].some(on);
-    return G[g].length===1
-      ? `<a href="${href(G[g][0])}" class="${o?'on':''}">${esc(G[g][0].l)}</a>`
-      : `<div class="g ${o?'open':''}"><button class="gb ${o?'on':''}" onclick="this.parentNode.classList.toggle('open')">${esc(g)}</button><div class="sub">${G[g].map(m=>`<a href="${href(m)}" class="${on(m)?'on':''}">${esc(m.l)}</a>`).join('')}</div></div>`;
-  }).join('')}
+  ${Object.keys(G).map(g=>{const o=G[g].some(on);return G[g].length===1?`<a href="${href(G[g][0])}" class="${o?'on':''}">${esc(G[g][0].l)}</a>`
+   :`<div class="g ${o?'open':''}"><button class="gb ${o?'on':''}" onclick="this.parentNode.classList.toggle('open')">${esc(g)}</button><div class="sub">${G[g].map(m=>`<a href="${href(m)}" class="${on(m)?'on':''}">${esc(m.l)}</a>`).join('')}</div></div>`}).join('')}
   <a href="#/riwayat" class="${h.startsWith('#/riwayat')?'on':''}">Riwayat</a>
   <div class="ft">Helpdesk BM: Ext. 50000<br>Email: bmkpdjp22@gmail.com</div>`;
 }
-$('#side').addEventListener('click', e => { if(e.target.closest('a')) $('#side').classList.remove('open'); });
-
-async function route(){
-  document.body.classList.remove('rk');
-  const [,pg,a,b,c] = location.hash.split('/');
-  side();
-  app.innerHTML = '<p class="mut">Memuat…</p>';
-  try{
-    if(pg==='form') await form(a,b,c?decodeURIComponent(c):'');
-    else if(pg==='view') await view(a);
-    else if(pg==='riwayat') await riwayat();
-    else await home();
-  }catch(e){
-    app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p><p class="mut">Pastikan URL API benar dan deployment Web App disetel ke “Anyone”.</p></div>`;
-  }
-}
-addEventListener('hashchange', route);
-route();
-
+$('#side').addEventListener('click',e=>{ if(e.target.closest('a')) $('#side').classList.remove('open'); });
 async function home(){
-  $('#ttl').textContent = 'Beranda';
-  const [M, H] = await Promise.all([menu(), get({action:'list'})]);
-  const hl = Array.isArray(H) ? H : [], td = new Date().toISOString().slice(0,10), G = grp(M);
-  app.innerHTML = `<div class="hero"><h1>CHECKLIST OPERASIONAL GEDUNG</h1><div>Pilih unit di menu samping atau cari di bawah.</div><input id="q" style="margin-top:12px" placeholder="Cari unit / panel…" oninput="fl()"></div>
+  $('#ttl').textContent='Beranda';
+  const [M,H]=await Promise.all([menu(),get({action:'list'}),tpls()]), hl=Array.isArray(H)?H:[], td=new Date().toISOString().slice(0,10), G=grp(M);
+  app.innerHTML=`<div class="hero"><h1>CHECKLIST OPERASIONAL GEDUNG</h1><div>Pilih unit di menu samping atau cari di bawah.</div><input id="q" style="margin-top:12px" placeholder="Cari unit / panel…" oninput="fl()"></div>
   <div class="stats"><div class="st"><small>UNIT TERDAFTAR</small><b>${M.length}</b></div><div class="st"><small>ISIAN HARI INI</small><b>${hl.filter(x=>x.tanggal===td).length}</b></div><div class="st"><small>MENUNGGU TTD</small><b>${hl.filter(x=>x.status!=='Final').length}</b></div><div class="st"><small>FINAL</small><b>${hl.filter(x=>x.status==='Final').length}</b></div></div><div id="g"></div>`;
-  window.fl = () => {
-    const q = $('#q').value.toLowerCase();
-    $('#g').innerHTML = Object.keys(G).map(g => {
-      const ms = G[g].filter(m => (m.l+g).toLowerCase().includes(q));
-      return ms.length ? `<h3>${esc(g)}</h3><div class="grid">${ms.map(m=>`<a class="card unit" href="${href(m)}"><b>${esc(m.l)}</b><small>${esc(g)}</small></a>`).join('')}</div>` : '';
-    }).join('') || '<p class="mut">Tidak ada unit cocok.</p>';
-  };
-  fl();
+  window.fl=()=>{const q=$('#q').value.toLowerCase();$('#g').innerHTML=Object.keys(G).map(g=>{const ms=G[g].filter(m=>(m.l+g).toLowerCase().includes(q));return ms.length?`<h3>${esc(g)}</h3><div class="grid">${ms.map(m=>`<a class="card unit" href="${href(m)}"><b>${esc(m.l)}</b><small>${esc(g)}</small></a>`).join('')}</div>`:''}).join('')||'<p class="mut">Tidak ada unit cocok.</p>'};fl();
 }
 
-let DK = '';
-async function form(key, id, label){
-  if(id==='-') id = null;
-  const L = await tpls();
-  T = L.find(t => t.key===key);
-  if(!T) throw new Error('Unit tidak ditemukan');
-  EID = id || null;
-  DK = 'draft_' + key + '_' + (label||'');
-  if(id){
-    const r = await get({action:'get',id});
-    if(r.error) throw new Error(r.error);
-    if(r.status==='Final'){ location.hash='#/view/'+id; return; }
-    S = r.data;
-    T = S.tpl;
-  } else {
-    S = JSON.parse(localStorage.getItem(DK) || 'null') || {
-      header:{tanggal:new Date().toISOString().slice(0,10), unit:label||T.nama, mulai:'', selesai:'', lokasi:'', nodok:''},
-      items:T.items.map(()=>({h:'',a:''})),
-      f:{},
-      alat:{},
-      pet:['','','','',''],
-      ket:'',
-      cat:''
-    };
+/* ---------- DETEKSI MANUAL VS DROPDOWN ---------- */
+function isItemManual(x){
+  if(x.ty === 'num') return true;
+  if(!x.h || !x.h.length) return true;
+  if(x.h.length === 1){
+    const c = String(x.h[0]).replace(/^[….\._\-\s]+|[….\._\-\s]+$/g, '').trim();
+    if(!c || c.length <= 10 || /^[°%a-zA-Z0-9\/²³]+$/.test(c)) return true;
   }
-  $('#ttl').textContent = (S.header && S.header.unit) || T.nama;
+  return false;
+}
+function itemUnit(x){
+  if(x.u) return x.u;
+  if(x.h && x.h.length === 1){
+    return String(x.h[0]).replace(/^[….\._\-\s]+|[….\._\-\s]+$/g, '').trim();
+  }
+  return '';
+}
+
+/* ---------- FORM ISIAN ---------- */
+let DK='';
+async function form(key, id, label){
+  if(id==='-') id=null;
+  const L = await tpls(); T = L.find(t => t.key===key); if(!T) throw new Error('Unit tidak ditemukan');
+  EID = id || null; DK = 'draft_'+key+'_'+(label||'');
+  if(id){ const r = await get({action:'get',id}); if(r.error) throw new Error(r.error); if(r.status==='Final') { location.hash='#/view/'+id; return; } S = r.data; T = S.tpl; }
+  else S = JSON.parse(localStorage.getItem(DK) || 'null') || {
+    header:{tanggal:new Date().toISOString().slice(0,10), unit:label||T.nama, mulai:'', selesai:'', lokasi:'', nodok:''},
+    items:T.items.map(()=>({h:'',a:''})), f:{}, alat:{}, pet:['','','','',''], ket:'', cat:''};
+  $('#ttl').textContent = (S.header&&S.header.unit)||T.nama;
   const H = S.header, opt = (arr,sel,ph) => `<option value="">${ph}</option>` + arr.map((o,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(o)}</option>`).join('');
-  let fieldGrp = null, fh = '';
+  let fgrp = null, fh = '';
   T.fields.forEach((f,i) => {
-    if(f.g !== fieldGrp){ fieldGrp = f.g; fh += `<h3>${esc(fieldGrp||'Data pengukuran')}</h3>`; }
+    if(f.g !== fgrp){ fgrp = f.g; fh += `<h3>${esc(fgrp||'Data pengukuran')}</h3>`; }
     fh += f.ty==='sel'
       ? `<label>${esc(f.l)}</label><select data-k="f.${i}">${f.o.map(o=>`<option ${S.f[i]===o?'selected':''}>${o}</option>`).join('')}</select>`
-      : `<label>${esc(f.l)} ${f.u?'('+esc(f.u)+')':''}</label><input inputmode="decimal" data-k="f.${i}" value="${esc(S.f[i])}">`;
+      : `<label>${esc(f.l)} ${f.u?'('+esc(f.u)+')':''}</label><div class="numwrap"><input inputmode="decimal" placeholder="Isi angka…" data-k="f.${i}" value="${esc(S.f[i])}">${f.u?`<span class="numunit">${esc(f.u)}</span>`:''}</div>`;
   });
   app.innerHTML = `${T.warn?`<div class="card" style="border-color:var(--bad)">${esc(T.warn)}</div>`:''}
   <div class="card"><b>${esc(T.judul)}</b><div class="mut">${esc(T.sub)} ${esc(T.instansi)}</div>
@@ -246,55 +178,56 @@ async function form(key, id, label){
    <div><label>Selesai jam</label><input type="time" data-k="header.selesai" value="${H.selesai}"></div></div>
    <label>Unit / Panel</label><input data-k="header.unit" value="${esc(H.unit)}"><label>Lokasi</label><input data-k="header.lokasi" value="${esc(H.lokasi)}"></div>
   <h3>Pemeriksaan umum (${T.items.length} item)</h3>
-  ${T.items.map((x,i)=>{const s=S.items[i];return `<div class="card it ${st(s.h)}"><div class="n">${i+1}. ${esc(x.item)}</div><div class="std">Standar: ${esc(x.std)}</div>
-   <div class="row2"><div><label>Hasil</label><select data-k="items.${i}.h">${opt(x.h,s.h,'— pilih —')}</select></div>
-   <div><label>Tindakan servis</label><select data-k="items.${i}.a">${opt(x.a,s.a,'— tidak ada —')}</select></div></div></div>`}).join('')}
+  ${T.items.map((x,i)=>{
+    const s = S.items[i] || {h:'',a:''};
+    const man = isItemManual(x);
+    const sat = itemUnit(x);
+    const hasilField = man
+      ? `<div class="numwrap"><input inputmode="decimal" placeholder="Ketik nilai…" data-k="items.${i}.h" data-man="1" value="${esc(s.h)}">${sat?`<span class="numunit">${esc(sat)}</span>`:''}</div>`
+      : `<select data-k="items.${i}.h">${opt(x.h,s.h,'— pilih —')}</select>`;
+    return `<div class="card it ${st(s.h, man)}"><div class="n">${i+1}. ${esc(x.item)}</div><div class="std">Standar: ${esc(x.std||'-')}</div>
+    <div class="row2"><div><label>Hasil</label>${hasilField}</div>
+    <div><label>Tindakan servis</label><select data-k="items.${i}.a">${opt(x.a,s.a,'— tidak ada —')}</select></div></div></div>`;
+  }).join('')}
   ${fh}
   ${T.alat.length?`<h3>Alat yang digunakan</h3><div class="card">${T.alat.map((a,i)=>`<label class="chk"><input type="checkbox" data-k="alat.${i}" ${S.alat[i]?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
   <h3>Dikerjakan oleh</h3><div class="card">${S.pet.map((p,i)=>`<input style="margin-bottom:6px" placeholder="Petugas ${i+1}" data-k="pet.${i}" value="${esc(p)}">`).join('')}</div>
   <h3>Keterangan &amp; catatan</h3><div class="card"><label>Keterangan</label><textarea rows="3" data-k="ket">${esc(S.ket)}</textarea><label>Catatan</label><textarea rows="3" data-k="cat">${esc(S.cat)}</textarea></div>
   <div class="bar"><button class="btn" id="sv" onclick="simpan()">Simpan &amp; lihat cetak</button></div>`;
 }
-const st = h => h==='' ? '' : 's'+Math.min(Number(h),2);
-app.addEventListener('input', e => {
-  const k = e.target.dataset.k;
-  if(!k || !S) return;
-  setPath(S, k, e.target.type==='checkbox' ? e.target.checked : e.target.value);
-  if(/\.h$/.test(k)) e.target.closest('.it').className = 'card it ' + st(e.target.value);
-  if(!EID && T) localStorage.setItem(DK, JSON.stringify(S));
-});
+const st = (h, man) => h==='' ? '' : (man ? 's0' : 's'+Math.min(Number(h),2));
+app.addEventListener('input', e => { const k=e.target.dataset.k; if(!k||!S) return;
+  setPath(S, k, e.target.type==='checkbox'? e.target.checked : e.target.value);
+  if(/\.h$/.test(k)) e.target.closest('.it').className = 'card it ' + st(e.target.value, e.target.dataset.man==='1');
+  if(!EID && T) localStorage.setItem(DK, JSON.stringify(S)); });
 
 async function simpan(){
-  const b = $('#sv');
-  b.disabled = true;
-  b.textContent = 'Menyimpan…';
-  try{
-    const r = await post({action:'save', id:EID, data:{...S, tpl:T}});
-    if(r.error) throw new Error(r.error);
-    if(!EID) localStorage.removeItem(DK);
-    location.hash = '#/view/' + r.id;
-  }catch(e){
-    toast(e.message);
-    b.disabled = false;
-    b.textContent = 'Simpan & lihat cetak';
-  }
+  const b = $('#sv'); b.disabled = true; b.textContent = 'Menyimpan…';
+  try{ const r = await post({action:'save', id:EID, data:{...S, tpl:T}}); if(r.error) throw new Error(r.error);
+    if(!EID) localStorage.removeItem(DK); location.hash = '#/view/'+r.id;
+  }catch(e){ toast(e.message); b.disabled=false; b.textContent='Simpan & lihat cetak'; }
 }
 
+/* ---------- KERTAS CETAK ---------- */
 function ck(arr, sel){ return arr.map((o,i)=>`<span class="ck ${String(sel)===String(i)?'on':''}">${String(sel)===String(i)?'☑':'☐'} ${esc(o)}</span>`).join(''); }
 function stamp(s){ return s ? `<div class="sg"><span class="sgs">✔ TTD DIGITAL<br>${esc(s.nama)}<br>${esc(s.waktu)}</span></div>` : '<div class="sg"></div>'; }
 function paper(d, spv, chief){
   const t = d.tpl, h = d.header;
-  let fieldGrp = null, meas = '';
-  t.fields.forEach((f,i) => {
-    if(f.g!==fieldGrp){ fieldGrp=f.g; meas += `<tr><th colspan="2">${esc(fieldGrp||'Data pengukuran')}</th></tr>`; }
-    meas += `<tr><td style="width:45%">${esc(f.l)}</td><td>${esc(d.f[i]||'')} ${f.ty==='sel'?'':esc(f.u||'')}</td></tr>`;
-  });
+  let fgrp = null, meas = '';
+  t.fields.forEach((f,i) => { if(f.g!==fgrp){ fgrp=f.g; meas += `<tr><th colspan="2">${esc(fgrp||'Data pengukuran')}</th></tr>`; }
+    meas += `<tr><td style="width:45%">${esc(f.l)}</td><td>${esc(d.f[i]||'')} ${f.ty==='sel'?'':esc(f.u||'')}</td></tr>`; });
   return `<div class="paper"><h2>${esc(t.judul)}</h2><h2>${esc(t.sub)}</h2><div class="c">${esc(t.instansi)}</div>
   <table class="nb"><tr><td width="110">Hari/Tanggal</td><td>: ${fmt(h.tanggal)}</td><td width="200">No: ${esc(h.nodok)}</td></tr>
   <tr><td>Unit</td><td colspan="2">: ${esc(h.unit)}</td></tr><tr><td>Mulai Jam</td><td colspan="2">: ${esc(h.mulai)}</td></tr>
   <tr><td>Selesai Jam</td><td colspan="2">: ${esc(h.selesai)}</td></tr><tr><td>Lokasi</td><td colspan="2">: ${esc(h.lokasi)}</td></tr></table>
   <table><tr><th rowspan="2" width="24">NO</th><th rowspan="2">ITEM</th><th rowspan="2">STANDAR</th><th>HASIL</th><th>SERVICE ACTION</th></tr><tr><th></th><th></th></tr>
-  ${t.items.map((x,i)=>`<tr><td class="c">${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.std)}</td><td>${ck(x.h,d.items[i].h)}</td><td>${ck(x.a,d.items[i].a)}</td></tr>`).join('')}</table>
+  ${t.items.map((x,i)=>{
+    const man = isItemManual(x);
+    const sat = itemUnit(x);
+    const val = d.items[i] ? d.items[i].h : '';
+    const hasilCell = man ? `<b>${esc(val || '-')}</b> ${esc(sat)}` : ck(x.h, val);
+    return `<tr><td class="c">${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.std)}</td><td>${hasilCell}</td><td>${ck(x.a,d.items[i].a)}</td></tr>`;
+  }).join('')}</table>
   ${meas?`<table style="width:60%">${meas}</table>`:''}
   <table><tr><td width="50%"><b>Keterangan:</b> ${esc(d.ket)}<br><b>Catatan:</b> ${esc(d.cat)}
    ${t.alat.length?`<br><b>Alat:</b> ${t.alat.map((a,i)=>(d.alat[i]?'☑ ':'☐ ')+esc(a)).join(' &nbsp; ')}`:''}</td>
@@ -304,11 +237,8 @@ function paper(d, spv, chief){
   <div style="font-size:10px;margin-top:4px">Keterangan: ☑ = dipilih / terpilih. Pilihan pertama = kondisi normal.</div></div>`;
 }
 async function view(id){
-  const r = await get({action:'get',id});
-  if(r.error) throw new Error(r.error);
-  $('#ttl').textContent = r.data.tpl.nama;
-  EID = id;
-  S = null;
+  const r = await get({action:'get',id}); if(r.error) throw new Error(r.error);
+  $('#ttl').textContent = r.data.tpl.nama; EID = id; S = null;
   app.innerHTML = paper(r.data, r.spv, r.chief) + `<div class="bar noprint">
    ${r.status!=='Final'?`<a class="btn g" href="#/form/${r.data.tpl.key}/${id}">Ubah</a>`:''}
    <button class="btn a" onclick="print()">Cetak</button>
@@ -316,25 +246,18 @@ async function view(id){
    <button class="btn" ${r.chief||!r.spv?'disabled':''} onclick="ttd('chief')">TTD Chief</button></div>`;
 }
 function ttd(role){
-  const m = document.createElement('div');
-  m.className = 'modal';
+  const m = document.createElement('div'); m.className='modal';
   m.innerHTML = `<div class="card"><b>TTD ${role==='spv'?'SPV':'Chief'}</b><label>Password</label><input type="password" id="pw" autocomplete="off">
    <div class="row2" style="margin-top:12px"><button class="btn g" id="bx">Batal</button><button class="btn" id="bo">Tanda tangan</button></div></div>`;
-  document.body.appendChild(m);
-  $('#pw').focus();
+  document.body.appendChild(m); $('#pw').focus();
   $('#bx').onclick = () => m.remove();
-  $('#bo').onclick = async () => {
-    const r = await post({action:'sign', id:EID, role, password:$('#pw').value});
-    if(r.error) return toast(r.error);
-    m.remove();
-    toast('Tanda tangan tersimpan');
-    route();
-  };
+  $('#bo').onclick = async () => { const r = await post({action:'sign', id:EID, role, password:$('#pw').value});
+    if(r.error) return toast(r.error); m.remove(); toast('Tanda tangan tersimpan'); route(); };
 }
 
+/* ---------- RIWAYAT ---------- */
 async function riwayat(){
-  const L = await tpls();
-  $('#ttl').textContent = 'Riwayat Checklist';
+  const L = await tpls(); $('#ttl').textContent = 'Riwayat Checklist';
   const p = JSON.parse(sessionStorage.rf || '{}');
   app.innerHTML = `<div class="card"><label>Unit</label><select id="fu"><option value="">Semua unit</option>${L.map(t=>`<option value="${t.key}" ${p.unit===t.key?'selected':''}>${esc(t.nama)}</option>`).join('')}</select>
   <div class="row2"><div><label>Dari tanggal</label><input type="date" id="ff" value="${p.from||''}"></div><div><label>Sampai tanggal</label><input type="date" id="ft" value="${p.to||''}"></div></div>
@@ -343,11 +266,8 @@ async function riwayat(){
 }
 let HL = [];
 async function cari(){
-  const q = {unit:$('#fu').value, from:$('#ff').value, to:$('#ft').value};
-  sessionStorage.rf = JSON.stringify(q);
-  const r = await get({action:'list', ...q});
-  if(r.error) return toast(r.error);
-  HL = r;
+  const q = {unit:$('#fu').value, from:$('#ff').value, to:$('#ft').value}; sessionStorage.rf = JSON.stringify(q);
+  const r = await get({action:'list', ...q}); if(r.error) return toast(r.error); HL = r;
   $('#hl').innerHTML = (r.length?`<button class="btn g noprint" style="margin-bottom:10px;width:100%" onclick="rekap()">Cetak rekap (${r.length})</button>`:'') +
    (r.map(x=>`<a class="card unit" href="#/view/${x.id}"><b>${esc(x.unit)} <span class="badge ${x.status==='Final'?'F':''}">${esc(x.status)}</span></b>
    <small>${fmt(x.tanggal)} • ${esc(x.nodok||'-')} • ${esc(x.petugas||'-')}</small><div style="color:${x.temuan?'var(--bad)':'var(--ok)'}">${x.temuan?x.temuan+' temuan abnormal':'Semua normal'}</div></a>`).join('') || '<p class="mut">Belum ada data pada filter ini.</p>');
