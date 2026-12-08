@@ -107,7 +107,7 @@ async function route(){
 addEventListener('hashchange', route); route();
 
 /* ---------- MENU & BERANDA ---------- */
-async function menu(){ if(!MENU){ const r=await get({action:'menu'}); if(!Array.isArray(r)) throw new Error((r&&r.error)||'Menu tidak terbaca'); MENU=r; } return MENU; }
+async function menu(){ if(!MENU){ const r=await get({action:'menu'}); if(!Array.isArray(r)) throw new Error((r&&r.error)||'Apps Script belum versi terbaru (menu tidak ada, versi terbaca: '+((r&&r.versi)||'lama')+'). Tempel Code.gs terbaru, lalu Deploy > Manage deployments > pensil > Version: New version > Deploy.'); MENU=r; } return MENU; }
 const href=m=>`#/form/${m.k}/-/${encodeURIComponent(m.l)}`;
 const grp=M=>{const o={};M.forEach(m=>(o[m.g]=o[m.g]||[]).push(m));return o};
 async function side(){
