@@ -33,12 +33,9 @@ main{max-width:1000px;margin:0 auto;padding:14px}
 input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:#fff;min-height:44px}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.numwrap{display:flex;align-items:center;gap:6px}
-.numwrap input{flex:1}
-.numunit{background:#eef2f7;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-weight:600;color:var(--ink);white-space:nowrap;min-height:44px;display:flex;align-items:center}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
-.it{border-left:5px solid var(--ln)}.it.s0{border-left-color:var(--ok)}.it.s1{border-left-color:var(--warn)}.it.s2{border-left-color:var(--bad)}
-.it .n{font-weight:600}.it .std{font-size:13px;color:var(--mut)}
+.it{border-left:5px solid var(--amb)}.it .n{font-weight:600}.it .std{font-size:12px;color:var(--mut);margin-bottom:6px}
 .btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font:600 15px 'IBM Plex Sans',sans-serif;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
 .btn.a{background:var(--amb);color:#2b1d00}.btn.g{background:#fff;color:var(--ink);border:1px solid var(--ink)}.btn:disabled{opacity:.45}
 .bar{position:sticky;bottom:0;background:#ffffffee;border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;margin:14px -14px -14px}
@@ -58,6 +55,7 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
  .side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vw #0007}.mainw{margin-left:0}
  .top{display:flex;position:sticky;top:0;z-index:30;background:#0b1b4a;color:#fff;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--amb);font-weight:600}
  .top button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;font-size:20px;width:44px;height:40px}
+ .row3{grid-template-columns:1fr}
 }
 @media print{
  @page{size:A4;margin:10mm}
@@ -78,8 +76,76 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
 <div id="pa"></div>
 <div id="msg"></div>
 <script>
-/* PASTIKAN URL ini sesuai dengan URL Web App Apps Script (berakhiran /exec) yang sudah di-deploy sebagai New version */
 const API = 'https://script.google.com/macros/s/AKfycbyPOO8QhRmUWnAGO2PRo05YzGSYfLBLoWqemgUiiegZzSgfHG_dx3Pfef6JUexZzDROpQ/exec';
+
+const CHILLER_BLOKS = [
+  {
+    kode: 'A',
+    judul: "A. CHILLER Lantai 28 No: 1",
+    rows: [
+      ['1', 'RLA', '%'],
+      ['2', 'Suction Super Heat', '°C'],
+      ['3', 'Discharge Super Heat', '°C'],
+      ['4', 'Sub Cooling', '°C'],
+      ['5', 'Liquid Line Temperature', '°C'],
+      ['6', 'Oil Level', '%'],
+      ['7', 'Entring Evap.', '°C'],
+      ['8', 'Living Evap.', '°C'],
+      ['9', 'Delta Temp Evap', '°C'],
+      ['10', 'Entring Cond.', '°C'],
+      ['11', 'Living Cond.', '°C'],
+      ['12', 'Delta Temp Cond', '°C'],
+      ['13', 'Set Point', '°C']
+    ]
+  },
+  {
+    kode: 'B',
+    judul: "B. CHILLER Lantai 28 No: 3",
+    rows: [
+      ['1', 'RLA', '%'],
+      ['2', 'Suction Super Heat', '°C'],
+      ['3', 'Discharge Super Heat', '°C'],
+      ['4', 'Sub Cooling', '°C'],
+      ['5', 'Liquid Line Temperature', '°C'],
+      ['6', 'Oil Level', '%'],
+      ['7', 'Entring Evap.', '°C'],
+      ['8', 'Living Evap.', '°C'],
+      ['9', 'Delta Temp Evap', '°C'],
+      ['10', 'Entring Cond.', '°C'],
+      ['11', 'Living Cond.', '°C'],
+      ['12', 'Delta Temp Cond', '°C'],
+      ['13', 'Set Point', '°C']
+    ]
+  },
+  {
+    kode: 'C',
+    judul: "C. CHILLER Lantai 4 No: 2",
+    rows: [
+      ['1', 'Compressor 1', '°C'],
+      ['1', 'Compressor 2', '°C'],
+      ['2', 'PRESS', ''],
+      ['3', 'TEMP.', ''],
+      ['4', 'Entring', ''],
+      ['5', 'Living', ''],
+      ['6', 'Set Poin', ''],
+      ['7', 'Ampere', '']
+    ]
+  },
+  {
+    kode: 'D',
+    judul: "D. CHILLER Lantai 4 No: ...",
+    rows: [
+      ['1', 'Compressor 1', '°C'],
+      ['1', 'Compressor 2', '°C'],
+      ['2', 'PRESS', ''],
+      ['3', 'TEMP.', ''],
+      ['4', 'Entring', ''],
+      ['5', 'Living', ''],
+      ['6', 'Set Poin', ''],
+      ['7', 'Ampere', '']
+    ]
+  }
+];
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -99,9 +165,7 @@ async function tpls(){
   if(!TPL){
     const r = await get({action:'templates'});
     if(r && r.error) throw new Error(r.error);
-    if(!Array.isArray(r) || !r.length) {
-      throw new Error('Server mengirim daftar unit kosong / format tak dikenal: ' + JSON.stringify(r).slice(0,200));
-    }
+    if(!Array.isArray(r) || !r.length) throw new Error('Daftar unit kosong dari server.');
     TPL = r;
   }
   return TPL;
@@ -109,6 +173,7 @@ async function tpls(){
 
 const setPath = (o,p,v) => { const k=p.split('.'); while(k.length>1) o=o[k.shift()]; o[k[0]]=v; };
 const fmt = d => d ? d.split('-').reverse().join('/') : '';
+const isChillerTpl = t => /chiller/i.test((t && (t.key + ' ' + t.nama + ' ' + t.judul)) || '');
 
 function buildAutoMenu(L){
   const rows = [];
@@ -129,11 +194,10 @@ function buildAutoMenu(L){
     ['FIRE FIGHTING', 'Fire Fighting CBB', /fire fighting cbb/i],
     ['FIRE FIGHTING', 'Warming Up Diesel Pump', /diesel/i],
     ['PLUMBING', 'Sump Pit', /sump/i],
-    ['PLUMBING', 'STP B', /^stp/i]
+    ['PLUMBING', 'STP B', /^stp/i],
+    ['HVAC', 'Chiller', /^chiller/i],
+    ['HVAC', 'Pump Chiller', /^pump ch/i]
   ].forEach(a => add(a[0], a[1], a[2]));
-  for(let i=1; i<=4; i++) add('HVAC', 'Chiller ' + i, /^chiller/i);
-  for(let i=1; i<=2; i++) add('HVAC', 'Chiller Podium ' + i, /^chiller/i);
-  add('HVAC', 'Pump Chiller', /^pump ch/i);
   const used = {};
   rows.forEach(m => used[m.k] = 1);
   L.forEach(t => { if(!used[t.key]) rows.push({g: 'LAINNYA', l: t.nama, k: t.key}); });
@@ -143,12 +207,8 @@ function buildAutoMenu(L){
 async function menu(){
   if(!MENU){
     const r = await get({action:'menu'});
-    if(Array.isArray(r) && r.length){
-      MENU = r;
-    } else {
-      const L = await tpls();
-      MENU = buildAutoMenu(L);
-    }
+    if(Array.isArray(r) && r.length){ MENU = r; }
+    else { const L = await tpls(); MENU = buildAutoMenu(L); }
   }
   return MENU;
 }
@@ -185,7 +245,7 @@ async function route(){
     else if(pg==='riwayat') await riwayat();
     else await home();
   }catch(e){
-    app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p><p class="mut">Pastikan URL API benar dan deployment Web App disetel ke “Anyone”.</p></div>`;
+    app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p></div>`;
   }
 }
 addEventListener('hashchange', route);
@@ -207,24 +267,6 @@ async function home(){
   fl();
 }
 
-/* ---------- DETEKSI MANUAL VS DROPDOWN ---------- */
-function isItemManual(x){
-  if(x.ty === 'num') return true;
-  if(!x.h || !x.h.length) return true;
-  if(x.h.length === 1){
-    const c = String(x.h[0]).replace(/^[….\._\-\s]+|[….\._\-\s]+$/g, '').trim();
-    if(!c || c.length <= 10 || /^[°%a-zA-Z0-9\/²³]+$/.test(c)) return true;
-  }
-  return false;
-}
-function itemUnit(x){
-  if(x.u) return x.u;
-  if(x.h && x.h.length === 1){
-    return String(x.h[0]).replace(/^[….\._\-\s]+|[….\._\-\s]+$/g, '').trim();
-  }
-  return '';
-}
-
 let DK = '';
 async function form(key, id, label){
   if(id==='-') id = null;
@@ -241,8 +283,9 @@ async function form(key, id, label){
     T = S.tpl;
   } else {
     S = JSON.parse(localStorage.getItem(DK) || 'null') || {
-      header:{tanggal:new Date().toISOString().slice(0,10), unit:label||T.nama, mulai:'', selesai:'', lokasi:'', nodok:''},
+      header:{tanggal:new Date().toISOString().slice(0,10), unit:label||T.nama, mulai:'', selesai:'', lokasi:'Lantai 28 dan 4', nodok:''},
       items:T.items.map(()=>({h:'',a:''})),
+      chiller:{},
       f:{},
       alat:{},
       pet:['','','','',''],
@@ -250,14 +293,54 @@ async function form(key, id, label){
       cat:''
     };
   }
+  if(!S.chiller) S.chiller = {};
   $('#ttl').textContent = (S.header && S.header.unit) || T.nama;
-  const H = S.header, opt = (arr,sel,ph) => `<option value="">${ph}</option>` + arr.map((o,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(o)}</option>`).join('');
+  const H = S.header;
+
+  if(isChillerTpl(T)){
+    app.innerHTML = `
+    <div class="card">
+      <b>CHECK LIST OPERASIONAL PERALATAN GEDUNG MAR'IE MUHAMMAD</b>
+      <div class="mut">KANTOR PUSAT DIREKTORAT JENDERAL PAJAK • Harian (Per-Waktu)</div>
+      <div class="row2">
+        <div><label>Hari / Tanggal</label><input type="date" data-k="header.tanggal" value="${H.tanggal}"></div>
+        <div><label>Lokasi</label><input data-k="header.lokasi" value="${esc(H.lokasi || 'Lantai 28 dan 4')}"></div>
+        <div><label>Unit / Sistem</label><input data-k="header.unit" value="${esc(H.unit)}"></div>
+        <div><label>No. Dokumen</label><input data-k="header.nodok" value="${esc(H.nodok)}" placeholder="…/EO/ME/UT/KPDJP"></div>
+      </div>
+    </div>
+    ${CHILLER_BLOKS.map(b => `
+      <h3>${esc(b.judul)}</h3>
+      ${b.rows.map((rw, idx) => {
+        const base = `${b.kode}_${idx}`;
+        const ch = S.chiller[base] || {};
+        return `<div class="card it">
+          <div class="n">${esc(rw[0])}. ${esc(rw[1])} ${rw[2] ? `<span class="mut">(${esc(rw[2])})</span>` : ''}</div>
+          <div class="row3">
+            <div><label>08:00</label><input data-k="chiller.${base}.t08" value="${esc(ch.t08||'')}" placeholder="Isi nilai…"></div>
+            <div><label>14:00</label><input data-k="chiller.${base}.t14" value="${esc(ch.t14||'')}" placeholder="Isi nilai…"></div>
+            <div><label>17:00</label><input data-k="chiller.${base}.t17" value="${esc(ch.t17||'')}" placeholder="Isi nilai…"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    `).join('')}
+    <h3>Catatan &amp; Petugas</h3>
+    <div class="card">
+      <label>Catatan</label><textarea rows="3" data-k="cat">${esc(S.cat)}</textarea>
+      <label>Dilaksanakan oleh (Teknisi)</label>
+      ${S.pet.map((p,i)=>`<input style="margin-bottom:6px" placeholder="Teknisi ${i+1}" data-k="pet.${i}" value="${esc(p)}">`).join('')}
+    </div>
+    <div class="bar"><button class="btn" id="sv" onclick="simpan()">Simpan &amp; lihat cetak</button></div>`;
+    return;
+  }
+
+  const opt = (arr,sel,ph) => `<option value="">${ph}</option>` + arr.map((o,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(o)}</option>`).join('');
   let fieldGrp = null, fh = '';
   T.fields.forEach((f,i) => {
     if(f.g !== fieldGrp){ fieldGrp = f.g; fh += `<h3>${esc(fieldGrp||'Data pengukuran')}</h3>`; }
     fh += f.ty==='sel'
       ? `<label>${esc(f.l)}</label><select data-k="f.${i}">${f.o.map(o=>`<option ${S.f[i]===o?'selected':''}>${o}</option>`).join('')}</select>`
-      : `<label>${esc(f.l)} ${f.u?'('+esc(f.u)+')':''}</label><div class="numwrap"><input inputmode="decimal" placeholder="Isi angka…" data-k="f.${i}" value="${esc(S.f[i])}">${f.u?`<span class="numunit">${esc(f.u)}</span>`:''}</div>`;
+      : `<label>${esc(f.l)} ${f.u?'('+esc(f.u)+')':''}</label><input inputmode="decimal" data-k="f.${i}" value="${esc(S.f[i])}">`;
   });
   app.innerHTML = `${T.warn?`<div class="card" style="border-color:var(--bad)">${esc(T.warn)}</div>`:''}
   <div class="card"><b>${esc(T.judul)}</b><div class="mut">${esc(T.sub)} ${esc(T.instansi)}</div>
@@ -267,29 +350,22 @@ async function form(key, id, label){
    <div><label>Selesai jam</label><input type="time" data-k="header.selesai" value="${H.selesai}"></div></div>
    <label>Unit / Panel</label><input data-k="header.unit" value="${esc(H.unit)}"><label>Lokasi</label><input data-k="header.lokasi" value="${esc(H.lokasi)}"></div>
   <h3>Pemeriksaan umum (${T.items.length} item)</h3>
-  ${T.items.map((x,i)=>{
-    const s = S.items[i] || {h:'',a:''};
-    const man = isItemManual(x);
-    const sat = itemUnit(x);
-    const hasilField = man
-      ? `<div class="numwrap"><input inputmode="decimal" placeholder="Ketik nilai…" data-k="items.${i}.h" data-man="1" value="${esc(s.h)}">${sat?`<span class="numunit">${esc(sat)}</span>`:''}</div>`
-      : `<select data-k="items.${i}.h">${opt(x.h,s.h,'— pilih —')}</select>`;
-    return `<div class="card it ${st(s.h, man)}"><div class="n">${i+1}. ${esc(x.item)}</div><div class="std">Standar: ${esc(x.std||'-')}</div>
-    <div class="row2"><div><label>Hasil</label>${hasilField}</div>
-    <div><label>Tindakan servis</label><select data-k="items.${i}.a">${opt(x.a,s.a,'— tidak ada —')}</select></div></div></div>`;
-  }).join('')}
+  ${T.items.map((x,i)=>{const s=S.items[i];return `<div class="card it ${st(s.h)}"><div class="n">${i+1}. ${esc(x.item)}</div><div class="std">Standar: ${esc(x.std)}</div>
+   <div class="row2"><div><label>Hasil</label><select data-k="items.${i}.h">${opt(x.h,s.h,'— pilih —')}</select></div>
+   <div><label>Tindakan servis</label><select data-k="items.${i}.a">${opt(x.a,s.a,'— tidak ada —')}</select></div></div></div>`}).join('')}
   ${fh}
   ${T.alat.length?`<h3>Alat yang digunakan</h3><div class="card">${T.alat.map((a,i)=>`<label class="chk"><input type="checkbox" data-k="alat.${i}" ${S.alat[i]?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
   <h3>Dikerjakan oleh</h3><div class="card">${S.pet.map((p,i)=>`<input style="margin-bottom:6px" placeholder="Petugas ${i+1}" data-k="pet.${i}" value="${esc(p)}">`).join('')}</div>
   <h3>Keterangan &amp; catatan</h3><div class="card"><label>Keterangan</label><textarea rows="3" data-k="ket">${esc(S.ket)}</textarea><label>Catatan</label><textarea rows="3" data-k="cat">${esc(S.cat)}</textarea></div>
   <div class="bar"><button class="btn" id="sv" onclick="simpan()">Simpan &amp; lihat cetak</button></div>`;
 }
-const st = (h, man) => h==='' ? '' : (man ? 's0' : 's'+Math.min(Number(h),2));
+
+const st = h => h==='' ? '' : 's'+Math.min(Number(h),2);
 app.addEventListener('input', e => {
   const k = e.target.dataset.k;
   if(!k || !S) return;
   setPath(S, k, e.target.type==='checkbox' ? e.target.checked : e.target.value);
-  if(/\.h$/.test(k)) e.target.closest('.it').className = 'card it ' + st(e.target.value, e.target.dataset.man==='1');
+  if(/\.h$/.test(k) && e.target.closest('.it')) e.target.closest('.it').className = 'card it ' + st(e.target.value);
   if(!EID && T) localStorage.setItem(DK, JSON.stringify(S));
 });
 
@@ -311,8 +387,40 @@ async function simpan(){
 
 function ck(arr, sel){ return arr.map((o,i)=>`<span class="ck ${String(sel)===String(i)?'on':''}">${String(sel)===String(i)?'☑':'☐'} ${esc(o)}</span>`).join(''); }
 function stamp(s){ return s ? `<div class="sg"><span class="sgs">✔ TTD DIGITAL<br>${esc(s.nama)}<br>${esc(s.waktu)}</span></div>` : '<div class="sg"></div>'; }
+
 function paper(d, spv, chief){
   const t = d.tpl, h = d.header;
+  if(isChillerTpl(t) && d.chiller){
+    const chData = d.chiller || {};
+    return `<div class="paper">
+      <h2>CHECK LIST OPERASIONAL PERALATAN GEDUNG MAR'IE MUHAMMAD</h2>
+      <div class="c">KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</div>
+      <table class="nb">
+        <tr><td width="110">Hari / Tanggal</td><td>: ${fmt(h.tanggal)}</td><td width="200">Lokasi: ${esc(h.lokasi||'Lantai 28 dan 4')}</td></tr>
+        <tr><td>Unit / Sistem</td><td colspan="2">: ${esc(h.unit||t.nama)}</td></tr>
+      </table>
+      <table>
+        <tr><th width="34">NO</th><th>ITEM</th><th width="60">SATUAN</th><th width="80">08:00</th><th width="80">14:00</th><th width="80">17:00</th></tr>
+        ${CHILLER_BLOKS.map(b => `
+          <tr><td colspan="6"><b>${esc(b.judul)}</b></td></tr>
+          ${b.rows.map((rw, idx) => {
+            const v = chData[`${b.kode}_${idx}`] || {};
+            return `<tr><td class="c">${esc(rw[0])}</td><td>${esc(rw[1])}</td><td class="c">${esc(rw[2])}</td><td>${esc(v.t08||'')}</td><td>${esc(v.t14||'')}</td><td>${esc(v.t17||'')}</td></tr>`;
+          }).join('')}
+        `).join('')}
+      </table>
+      <table>
+        <tr><td width="40%"><b>Catatan:</b><br>${esc(d.cat||'')}</td>
+        <td width="30%"><b>Dilaksanakan oleh, Teknisi:</b><br>${(d.pet||[]).filter(Boolean).map((p,i)=>`${i+1}. ${esc(p)}`).join('<br>')}</td>
+        <td width="30%"><b>Dikoreksi oleh, Leader:</b><br>${esc(d.ket||'')}</td></tr>
+      </table>
+      <table>
+        <tr><td class="c" width="50%">Dibuat oleh<br>Supervisor Op${stamp(spv)}<b>(${esc((t.ttd&&t.ttd.spv&&t.ttd.spv.nama)||'Indra Riyadi')})</b></td>
+        <td class="c">Mengetahui<br>Chief Engineering${stamp(chief)}<b>(${esc((t.ttd&&t.ttd.chief&&t.ttd.chief.nama)||'Eno Setiawan')})</b></td></tr>
+      </table>
+    </div>`;
+  }
+
   let fieldGrp = null, meas = '';
   t.fields.forEach((f,i) => {
     if(f.g!==fieldGrp){ fieldGrp=f.g; meas += `<tr><th colspan="2">${esc(fieldGrp||'Data pengukuran')}</th></tr>`; }
@@ -323,13 +431,7 @@ function paper(d, spv, chief){
   <tr><td>Unit</td><td colspan="2">: ${esc(h.unit)}</td></tr><tr><td>Mulai Jam</td><td colspan="2">: ${esc(h.mulai)}</td></tr>
   <tr><td>Selesai Jam</td><td colspan="2">: ${esc(h.selesai)}</td></tr><tr><td>Lokasi</td><td colspan="2">: ${esc(h.lokasi)}</td></tr></table>
   <table><tr><th rowspan="2" width="24">NO</th><th rowspan="2">ITEM</th><th rowspan="2">STANDAR</th><th>HASIL</th><th>SERVICE ACTION</th></tr><tr><th></th><th></th></tr>
-  ${t.items.map((x,i)=>{
-    const man = isItemManual(x);
-    const sat = itemUnit(x);
-    const val = d.items[i] ? d.items[i].h : '';
-    const hasilCell = man ? `<b>${esc(val || '-')}</b> ${esc(sat)}` : ck(x.h, val);
-    return `<tr><td class="c">${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.std)}</td><td>${hasilCell}</td><td>${ck(x.a,d.items[i].a)}</td></tr>`;
-  }).join('')}</table>
+  ${t.items.map((x,i)=>`<tr><td class="c">${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.std)}</td><td>${ck(x.h,d.items[i].h)}</td><td>${ck(x.a,d.items[i].a)}</td></tr>`).join('')}</table>
   ${meas?`<table style="width:60%">${meas}</table>`:''}
   <table><tr><td width="50%"><b>Keterangan:</b> ${esc(d.ket)}<br><b>Catatan:</b> ${esc(d.cat)}
    ${t.alat.length?`<br><b>Alat:</b> ${t.alat.map((a,i)=>(d.alat[i]?'☑ ':'☐ ')+esc(a)).join(' &nbsp; ')}`:''}</td>
@@ -338,6 +440,7 @@ function paper(d, spv, chief){
   <td class="c">${esc(t.ttd.chief.judul)}${stamp(chief)}<b>(${esc(t.ttd.chief.nama)})</b><br>${esc(t.ttd.chief.jab)}</td></tr></table>
   <div style="font-size:10px;margin-top:4px">Keterangan: ☑ = dipilih / terpilih. Pilihan pertama = kondisi normal.</div></div>`;
 }
+
 async function view(id){
   const r = await get({action:'get',id});
   if(r.error) throw new Error(r.error);
@@ -350,6 +453,7 @@ async function view(id){
    <button class="btn" ${r.spv?'disabled':''} onclick="ttd('spv')">TTD SPV</button>
    <button class="btn" ${r.chief||!r.spv?'disabled':''} onclick="ttd('chief')">TTD Chief</button></div>`;
 }
+
 function ttd(role){
   const m = document.createElement('div');
   m.className = 'modal';
@@ -376,6 +480,7 @@ async function riwayat(){
   <button class="btn" style="margin-top:10px;width:100%" onclick="cari()">Tampilkan</button></div><div id="hl"></div>`;
   cari();
 }
+
 let HL = [];
 async function cari(){
   const q = {unit:$('#fu').value, from:$('#ff').value, to:$('#ft').value};
@@ -387,10 +492,11 @@ async function cari(){
    (r.map(x=>`<a class="card unit" href="#/view/${x.id}"><b>${esc(x.unit)} <span class="badge ${x.status==='Final'?'F':''}">${esc(x.status)}</span></b>
    <small>${fmt(x.tanggal)} • ${esc(x.nodok||'-')} • ${esc(x.petugas||'-')}</small><div style="color:${x.temuan?'var(--bad)':'var(--ok)'}">${x.temuan?x.temuan+' temuan abnormal':'Semua normal'}</div></a>`).join('') || '<p class="mut">Belum ada data pada filter ini.</p>');
 }
+
 function rekap(){
   document.body.classList.add('rk');
   $('#pa').innerHTML = `<div class="paper"><h2>REKAP RIWAYAT CHECKLIST OPERASIONAL GEDUNG</h2><table><tr><th>No</th><th>Tanggal</th><th>Unit</th><th>No. Dokumen</th><th>Petugas</th><th>Temuan</th><th>Status</th></tr>
-  ${HL.map((x,i)=>`<tr><td>${i+1}</td><td>${fmt(x.tanggal)}</td><td>${esc(x.unit)}</td><td>${esc(x.nodok)}</td><td>${esc(x.petugas)}</td><td>${x.temuan}</td><td>${x.status}</td></tr>`).join('')}</table></div>`;
+  ${HL.map((x,i)=>`<tr><td>${i+1}</td><td>${fmt(x.tanggal)}</td><td>${esc(x.unit)}</td><td>${esc(x.nodok)}</td><td>${esc(x.petugas)}</td><td>${x.temuan}</td><td>${esc(x.status)}</td></tr>`).join('')}</table></div>`;
   print();
 }
 </script>
