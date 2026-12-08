@@ -46,11 +46,35 @@ h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
  main{padding:0;max-width:none}.paper{border:0;padding:0;margin:0;max-width:none;overflow:visible}
  body.rk #app{display:none}body:not(.rk) #pa{display:none}
 }
+
+/* ===== tema Building Management KPDJP ===== */
+:root{--ink:#0b1b4a;--amb:#f6c90e;--bg:#f1f3fa}
+header{display:none}
+.shell{display:flex;min-height:100vh}
+.side{width:290px;background:#0b1b4a;color:#fff;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;overflow-y:auto;z-index:40;border-right:3px solid var(--amb);transition:transform .2s;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.side .br{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;border-bottom:1px solid #ffffff22;margin-bottom:8px}
+.side .br b{color:var(--amb);font-size:18px;display:block;line-height:1.2}.side .br small{color:#c9d2ee}
+.side a,.side .gb{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 20px);margin:2px 10px;padding:11px 14px;border-radius:10px;color:#fff;text-decoration:none;font:600 15px 'IBM Plex Sans',sans-serif;background:none;border:0;text-align:left;cursor:pointer;min-height:44px}
+.side a.on,.side .gb.on{background:#1b2d6b;color:var(--amb)}
+.gb::after{content:'▾';font-size:12px;transition:transform .2s}.g.open .gb::after{transform:rotate(180deg)}
+.sub{display:none;padding-bottom:4px}.g.open .sub{display:block}.sub a{font-weight:500;font-size:14px;padding-left:28px}
+.side .ft{margin-top:auto;padding:14px 18px;font-size:12px;color:#c9d2ee;border-top:1px solid #ffffff22}
+.mainw{margin-left:290px;flex:1;min-width:0}
+.top{display:none}
+.hero{background:#0b1b4a;color:#fff;border-radius:16px;padding:20px;border-bottom:4px solid var(--amb);margin-bottom:12px}
+.hero h1{color:var(--amb);margin:0 0 4px;font-size:24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.st{background:#fff7d1;border:1px solid #f0dd8a;border-radius:12px;padding:12px}.st small{font-weight:700;color:var(--ink)}.st b{display:block;font-size:28px}
+.unit{border-left-color:var(--amb)}.btn.a{background:var(--amb)}
+main{max-width:1000px}
+@media(max-width:860px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vw #0007}.mainw{margin-left:0}
+ .top{display:flex;position:sticky;top:0;z-index:30;background:#0b1b4a;color:#fff;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--amb);font-weight:600}
+ .top button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;font-size:20px;width:44px;height:40px}}
+@media print{.side,.top{display:none!important}.mainw{margin:0}}
 </style>
 </head>
 <body>
-<header><h1 id="ttl">Checklist Operasional Gedung</h1><a href="#/">Unit</a><a href="#/riwayat">Riwayat</a></header>
-<main id="app"></main><div id="pa"></div><div id="msg"></div>
+<div class="shell"><aside class="side" id="side"></aside><div class="mainw"><div class="top"><button onclick="$('#side').classList.toggle('open')">☰</button><span id="ttl">Checklist</span></div><main id="app"></main></div></div><div id="pa"></div><div id="msg"></div>
 <script>
 /* GANTI dengan URL Web App Apps Script Anda (berakhiran /exec) */
 const API = 'https://script.google.com/macros/s/AKfycbyPOO8QhRmUWnAGO2PRo05YzGSYfLBLoWqemgUiiegZzSgfHG_dx3Pfef6JUexZzDROpQ/exec';
@@ -59,7 +83,7 @@ const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const get = p => fetch(API + '?' + new URLSearchParams(p)).then(r => r.json());
 const post = b => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)}).then(r => r.json());
-let TPL = null, S = null, T = null, EID = null;
+let TPL = null, S = null, T = null, EID = null, MENU = null;
 
 function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3500)}
 async function tpls(){
@@ -73,35 +97,50 @@ const fmt = d => d ? d.split('-').reverse().join('/') : '';
 
 async function route(){
   document.body.classList.remove('rk');
-  const [,pg,a,b] = location.hash.split('/');
+  const [,pg,a,b,c] = location.hash.split('/'); side();
   app.innerHTML = '<p class="mut">Memuat…</p>';
   try{
-    if(pg==='form') await form(a,b); else if(pg==='view') await view(a);
+    if(pg==='form') await form(a,b,c?decodeURIComponent(c):''); else if(pg==='view') await view(a);
     else if(pg==='riwayat') await riwayat(); else await home();
   }catch(e){ app.innerHTML = `<div class="card"><b>Gagal memuat</b><p>${esc(e.message)}</p><p class="mut">Jika tertulis “Failed to fetch”: URL API salah atau akses Web App belum “Anyone”.</p></div>`; }
 }
 addEventListener('hashchange', route); route();
 
-/* ---------- BERANDA ---------- */
+/* ---------- MENU & BERANDA ---------- */
+async function menu(){ if(!MENU){ const r=await get({action:'menu'}); if(!Array.isArray(r)) throw new Error((r&&r.error)||'Menu tidak terbaca'); MENU=r; } return MENU; }
+const href=m=>`#/form/${m.k}/-/${encodeURIComponent(m.l)}`;
+const grp=M=>{const o={};M.forEach(m=>(o[m.g]=o[m.g]||[]).push(m));return o};
+async function side(){
+  let M; try{ M=await menu(); }catch(e){ return; }
+  const h=location.hash, lb=decodeURIComponent(h.split('/')[4]||''), G=grp(M);
+  const on=m=>h.startsWith('#/form/'+m.k+'/')&&lb===m.l;
+  $('#side').innerHTML=`<div class="br"><b>BUILDING MANAGEMENT KPDJP</b><small>Checklist Operasional Gedung<br>Kantor Pusat DJP</small></div>
+  <a href="#/" class="${h==='#/'||h===''?'on':''}">Beranda</a>
+  ${Object.keys(G).map(g=>{const o=G[g].some(on);return G[g].length===1?`<a href="${href(G[g][0])}" class="${o?'on':''}">${esc(G[g][0].l)}</a>`
+   :`<div class="g ${o?'open':''}"><button class="gb ${o?'on':''}" onclick="this.parentNode.classList.toggle('open')">${esc(g)}</button><div class="sub">${G[g].map(m=>`<a href="${href(m)}" class="${on(m)?'on':''}">${esc(m.l)}</a>`).join('')}</div></div>`}).join('')}
+  <a href="#/riwayat" class="${h.startsWith('#/riwayat')?'on':''}">Riwayat</a>
+  <div class="ft">Helpdesk BM: Ext. 50000<br>Email: bmkpdjp22@gmail.com</div>`;
+}
+$('#side').addEventListener('click',e=>{ if(e.target.closest('a')) $('#side').classList.remove('open'); });
 async function home(){
-  $('#ttl').textContent = 'Checklist Operasional Gedung';
-  const L = await tpls();
-  app.innerHTML = `<input id="q" placeholder="Cari unit / panel…" oninput="fl()"><h3>Pilih unit checklist (${L.length})</h3><div class="grid" id="g"></div>`;
-  window.fl = () => { const q = $('#q').value.toLowerCase();
-    $('#g').innerHTML = L.filter(t => (t.nama+t.sub).toLowerCase().includes(q)).map(t =>
-      `<a class="card unit" href="#/form/${t.key}"><b>${esc(t.nama)}</b><small>${t.items.length} item • ${esc(t.judul)}</small></a>`).join('') || '<p class="mut">Tidak ada unit cocok.</p>'; };
-  fl();
+  $('#ttl').textContent='Beranda';
+  const [M,H]=await Promise.all([menu(),get({action:'list'}),tpls()]), hl=Array.isArray(H)?H:[], td=new Date().toISOString().slice(0,10), G=grp(M);
+  app.innerHTML=`<div class="hero"><h1>CHECKLIST OPERASIONAL GEDUNG</h1><div>Pilih unit di menu samping atau cari di bawah.</div><input id="q" style="margin-top:12px" placeholder="Cari unit / panel…" oninput="fl()"></div>
+  <div class="stats"><div class="st"><small>UNIT TERDAFTAR</small><b>${M.length}</b></div><div class="st"><small>ISIAN HARI INI</small><b>${hl.filter(x=>x.tanggal===td).length}</b></div><div class="st"><small>MENUNGGU TTD</small><b>${hl.filter(x=>x.status!=='Final').length}</b></div><div class="st"><small>FINAL</small><b>${hl.filter(x=>x.status==='Final').length}</b></div></div><div id="g"></div>`;
+  window.fl=()=>{const q=$('#q').value.toLowerCase();$('#g').innerHTML=Object.keys(G).map(g=>{const ms=G[g].filter(m=>(m.l+g).toLowerCase().includes(q));return ms.length?`<h3>${esc(g)}</h3><div class="grid">${ms.map(m=>`<a class="card unit" href="${href(m)}"><b>${esc(m.l)}</b><small>${esc(g)}</small></a>`).join('')}</div>`:''}).join('')||'<p class="mut">Tidak ada unit cocok.</p>'};fl();
 }
 
 /* ---------- FORM ISIAN ---------- */
-async function form(key, id){
+let DK='';
+async function form(key, id, label){
+  if(id==='-') id=null;
   const L = await tpls(); T = L.find(t => t.key===key); if(!T) throw new Error('Unit tidak ditemukan');
-  EID = id || null;
+  EID = id || null; DK = 'draft_'+key+'_'+(label||'');
   if(id){ const r = await get({action:'get',id}); if(r.error) throw new Error(r.error); if(r.status==='Final') { location.hash='#/view/'+id; return; } S = r.data; T = S.tpl; }
-  else S = JSON.parse(localStorage.getItem('draft_'+key) || 'null') || {
-    header:{tanggal:new Date().toISOString().slice(0,10), unit:T.nama, mulai:'', selesai:'', lokasi:'', nodok:''},
+  else S = JSON.parse(localStorage.getItem(DK) || 'null') || {
+    header:{tanggal:new Date().toISOString().slice(0,10), unit:label||T.nama, mulai:'', selesai:'', lokasi:'', nodok:''},
     items:T.items.map(()=>({h:'',a:''})), f:{}, alat:{}, pet:['','','','',''], ket:'', cat:''};
-  $('#ttl').textContent = T.nama;
+  $('#ttl').textContent = (S.header&&S.header.unit)||T.nama;
   const H = S.header, opt = (arr,sel,ph) => `<option value="">${ph}</option>` + arr.map((o,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${esc(o)}</option>`).join('');
   let grp = null, fh = '';
   T.fields.forEach((f,i) => {
@@ -131,12 +170,12 @@ const st = h => h==='' ? '' : 's'+Math.min(Number(h),2);
 app.addEventListener('input', e => { const k=e.target.dataset.k; if(!k||!S) return;
   setPath(S, k, e.target.type==='checkbox'? e.target.checked : e.target.value);
   if(/\.h$/.test(k)) e.target.closest('.it').className = 'card it ' + st(e.target.value);
-  if(!EID && T) localStorage.setItem('draft_'+T.key, JSON.stringify(S)); });
+  if(!EID && T) localStorage.setItem(DK, JSON.stringify(S)); });
 
 async function simpan(){
   const b = $('#sv'); b.disabled = true; b.textContent = 'Menyimpan…';
   try{ const r = await post({action:'save', id:EID, data:{...S, tpl:T}}); if(r.error) throw new Error(r.error);
-    if(!EID) localStorage.removeItem('draft_'+T.key); location.hash = '#/view/'+r.id;
+    if(!EID) localStorage.removeItem(DK); location.hash = '#/view/'+r.id;
   }catch(e){ toast(e.message); b.disabled=false; b.textContent='Simpan & lihat cetak'; }
 }
 
